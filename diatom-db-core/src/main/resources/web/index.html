@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DiatomDB Admin Console</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<!-- Login overlay -->
+<div id="loginOverlay" class="overlay hidden">
+    <div class="modal">
+        <h2>Login to DiatomDB</h2>
+        <input id="loginUser" placeholder="Username" autocomplete="off">
+        <input id="loginPassword" type="password" placeholder="Password" autocomplete="off">
+        <div id="loginError" class="error"></div>
+        <button id="btnLogin" class="primary">Login</button>
+        <div class="muted small">
+            First time? Run
+            <code>CREATE USER 'root' PASSWORD 'x';</code>
+            on the SQL tab first; auth is enabled once a user exists.
+        </div>
+    </div>
+</div>
+
+<div class="app">
+    <header class="topbar">
+        <h1>DiatomDB <span class="muted">Admin Console</span></h1>
+        <span id="serverInfo" class="server-info"></span>
+        <select id="dbSelect" title="Database (multi-db)">
+            <option value="">(root)</option>
+        </select>
+        <select id="tplSelect" title="SQL templates">
+            <option value="">SQL templates…</option>
+        </select>
+        <span id="userInfo" class="user-info"></span>
+        <button id="btnLogout" class="ghost hidden">Logout</button>
+    </header>
+
+    <nav class="tabs">
+        <button data-tab="sql" class="tab active">SQL</button>
+        <button data-tab="data" class="tab">Data</button>
+        <button data-tab="schema" class="tab">Schema</button>
+        <button data-tab="objects" class="tab">Objects</button>
+        <button data-tab="cluster" class="tab">Cluster</button>
+    </nav>
+
+    <main>
+        <!-- ============ SQL ============ -->
+        <section id="tabSql" class="tabpane active">
+            <textarea id="sqlEditor" rows="6" spellcheck="false"
+                      placeholder="Enter SQL, e.g. SELECT * FROM users;"></textarea>
+            <div class="actions">
+                <button id="btnRun" class="primary">Run (Ctrl+Enter)</button>
+                <button id="btnExplain" class="ghost">EXPLAIN</button>
+            </div>
+            <div id="status" class="status"></div>
+            <div id="resultBox" class="result-box"></div>
+        </section>
+
+        <!-- ============ Data ============ -->
+        <section id="tabData" class="tabpane">
+            <div class="card">
+                <h3>Rows</h3>
+                <div class="row">
+                    <select id="dataTable" class="grow"></select>
+                    <button id="btnRefreshData" class="ghost">Refresh</button>
+                </div>
+                <div class="pager">
+                    <button id="btnPrevPage">Prev</button>
+                    <span id="pageInfo" class="muted"></span>
+                    <button id="btnNextPage">Next</button>
+                </div>
+                <div id="dataTableBox" class="result-box"></div>
+            </div>
+            <div class="card">
+                <h3>Insert / Edit row</h3>
+                <div id="insertForm" class="kv-form"></div>
+            </div>
+            <div class="card">
+                <h3>Table operations</h3>
+                <div class="row">
+                    <button id="btnTruncate" class="danger">TRUNCATE</button>
+                    <input id="renameTo" placeholder="New table name" class="grow">
+                    <button id="btnRename">RENAME TO</button>
+                    <button id="btnDropTable" class="danger">DROP TABLE</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ Schema ============ -->
+        <section id="tabSchema" class="tabpane">
+            <div class="card">
+                <h3>Table structure (engine / charset / collation)</h3>
+                <div class="row">
+                    <select id="schemaTable" class="grow"></select>
+                    <button id="btnRefreshSchema" class="ghost">Refresh</button>
+                </div>
+                <div id="schemaBox" class="result-box"></div>
+            </div>
+            <div class="card">
+                <h3>Alter columns (ALTER TABLE)</h3>
+                <div class="kv-form">
+                    <label>Column <input id="alterColName" placeholder="column"></label>
+                    <label>Type <input id="alterColType" placeholder="VARCHAR(32) / BIGINT …"></label>
+                    <div class="row">
+                        <button id="btnAddCol">ADD COLUMN</button>
+                        <button id="btnDropCol" class="danger">DROP COLUMN</button>
+                        <button id="btnModifyCol">MODIFY COLUMN</button>
+                    </div>
+                    <label>New name (for rename) <input id="alterRenameNew" placeholder="new_column"></label>
+                    <button id="btnRenameCol">RENAME COLUMN</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ Objects ============ -->
+        <section id="tabObjects" class="tabpane">
+            <div class="card">
+                <h3>Views <button id="btnTplView" class="ghost">New template</button></h3>
+                <div id="viewsBox" class="result-box"></div>
+            </div>
+            <div class="card">
+                <h3>Triggers <button id="btnTplTrigger" class="ghost">New template</button></h3>
+                <div id="triggersBox" class="result-box"></div>
+            </div>
+            <div class="card">
+                <h3>Events <button id="btnTplEvent" class="ghost">New template</button></h3>
+                <div id="eventsBox" class="result-box"></div>
+            </div>
+            <div class="card">
+                <h3>Sequences <button id="btnTplSeq" class="ghost">New template</button></h3>
+                <div id="sequencesBox" class="result-box"></div>
+            </div>
+        </section>
+
+        <!-- ============ Cluster ============ -->
+        <section id="tabCluster" class="tabpane">
+            <div class="card">
+                <h3>Add node</h3>
+                <div class="row">
+                    <input id="nodeHost" placeholder="host, e.g. 127.0.0.1">
+                    <input id="nodePort" placeholder="port" type="number">
+                    <input id="nodeName" placeholder="Name (optional)">
+                    <button id="btnAddNode" class="primary">Add</button>
+                </div>
+                <div class="muted small">
+                    Full clustering (Raft replication / failover) is P19; this page covers node
+                    registration / health / remote query / schema control.
+                </div>
+            </div>
+            <div id="nodeList"></div>
+            <div class="card">
+                <h3>Node SQL</h3>
+                <div class="row">
+                    <select id="queryNode" class="grow"></select>
+                </div>
+                <textarea id="nodeSqlEditor" rows="3" spellcheck="false"
+                          placeholder="Run SQL on the selected node"></textarea>
+                <div class="actions">
+                    <button id="btnNodeQuery" class="primary">Run</button>
+                </div>
+                <div id="nodeResultBox" class="result-box"></div>
+            </div>
+        </section>
+    </main>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

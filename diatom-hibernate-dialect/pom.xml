@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.github.obhen233</groupId>
+        <artifactId>diatom-db</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>diatom-hibernate-dialect</artifactId>
+    <packaging>jar</packaging>
+    <name>diatom-hibernate-dialect</name>
+    <description>Hibernate 方言模块：把 DiatomDialect/DialectResolver/ServiceContributor 从
+        diatom-jdbc 拆出，使 JDBC 驱动保持纯净（不引 hibernate-core）。应用侧需同时依赖
+        diatom-jdbc（驱动）+ 本模块（方言）+ hibernate-core 才能被 Hibernate 自动发现。</description>
+
+    <dependencies>
+        <!-- hibernate-core 为 provided：应用侧随 Hibernate 提供，本模块只编译依赖 -->
+        <dependency>
+            <groupId>org.hibernate</groupId>
+            <artifactId>hibernate-core</artifactId>
+            <version>5.6.15.Final</version>
+            <scope>provided</scope>
+        </dependency>
+        <!-- JDBC 驱动：HibernateSmokeTest 用 jdbc:diatom:<tmp> 嵌入式 URL 需 DiatomDriver -->
+        <dependency>
+            <groupId>com.github.obhen233</groupId>
+            <artifactId>diatom-jdbc</artifactId>
+        </dependency>
+
+        <!-- 测试 -->
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>diatom-hibernate-dialect</finalName>
+        <plugins>
+            <!-- 纯 jar：无 shade -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.0.2</version>
+                <configuration>
+                    <forceCreation>true</forceCreation>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

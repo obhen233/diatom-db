@@ -1,0 +1,432 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: #f5f6f8;
+    color: #24292e;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-size: 13px;
+    background: #0969da;
+    color: #fff;
+}
+
+button:hover {
+    filter: brightness(1.08);
+}
+
+button.primary {
+    background: #0969da;
+    color: #fff;
+}
+
+button.ghost {
+    background: transparent;
+    color: #0969da;
+    border: 1px solid #0969da;
+}
+
+button.danger {
+    background: #cf222e;
+    color: #fff;
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+input, select, textarea {
+    font-family: inherit;
+    font-size: 13px;
+    border: 1px solid #d8dee4;
+    border-radius: 6px;
+    padding: 7px 10px;
+    background: #fff;
+    color: #24292e;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #0969da;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+/* ============ 顶栏 ============ */
+
+.topbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 20px;
+    background: #1f2328;
+    color: #fff;
+    flex-wrap: wrap;
+}
+
+.topbar h1 {
+    font-size: 18px;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.topbar .muted {
+    font-weight: normal;
+    color: #9aa0a6;
+    font-size: 13px;
+}
+
+.topbar select {
+    background: #2d333b;
+    border-color: #444c56;
+    color: #fff;
+    max-width: 220px;
+}
+
+.server-info {
+    font-size: 12px;
+    color: #9aa0a6;
+    margin-left: auto;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-info {
+    font-size: 13px;
+    color: #fff;
+}
+
+/* ============ Tab ============ */
+
+.tabs {
+    display: flex;
+    gap: 2px;
+    background: #fff;
+    border-bottom: 1px solid #d8dee4;
+    padding: 0 12px;
+}
+
+.tabs .tab {
+    background: transparent;
+    color: #57606a;
+    border: none;
+    border-radius: 0;
+    padding: 10px 16px;
+    font-size: 14px;
+    border-bottom: 2px solid transparent;
+}
+
+.tabs .tab:hover {
+    background: #f6f8fa;
+}
+
+.tabs .tab.active {
+    color: #0969da;
+    border-bottom: 2px solid #0969da;
+    font-weight: 600;
+}
+
+/* ============ 主区域 ============ */
+
+main {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px;
+}
+
+.tabpane {
+    display: none;
+}
+
+.tabpane.active {
+    display: block;
+}
+
+/* ============ 卡片 / 表单 ============ */
+
+.card {
+    background: #fff;
+    border: 1px solid #d8dee4;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+}
+
+.card h3 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    color: #24292e;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.card h3 button {
+    margin-left: auto;
+}
+
+.row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.row label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: #57606a;
+}
+
+.row label input {
+    min-width: 140px;
+}
+
+.grow {
+    flex: 1;
+    min-width: 120px;
+}
+
+.pager {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0;
+}
+
+.kv-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.kv-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: #57606a;
+}
+
+.kv-form .row {
+    margin-bottom: 0;
+}
+
+/* ============ SQL 编辑器 ============ */
+
+#sqlEditor {
+    width: 100%;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 14px;
+    border: 1px solid #d8dee4;
+    border-radius: 6px;
+    padding: 10px;
+    resize: vertical;
+    background: #fff;
+}
+
+#nodeSqlEditor {
+    width: 100%;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    border: 1px solid #d8dee4;
+    border-radius: 6px;
+    padding: 8px 10px;
+    resize: vertical;
+}
+
+.actions {
+    margin: 10px 0;
+    display: flex;
+    gap: 8px;
+}
+
+.status {
+    font-size: 13px;
+    color: #57606a;
+    min-height: 18px;
+    margin-bottom: 6px;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+.status.error {
+    color: #cf222e;
+}
+
+.error {
+    color: #cf222e;
+    font-size: 13px;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+.result-box {
+    padding: 12px;
+    font-size: 13px;
+    background: #fff;
+    border: 1px solid #d8dee4;
+    border-radius: 6px;
+    overflow: auto;
+    max-height: 60vh;
+}
+
+.result-box pre {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-all;
+    font-family: Consolas, "Courier New", monospace;
+}
+
+.result-box h4 {
+    margin: 10px 0 6px;
+    font-size: 13px;
+    color: #57606a;
+}
+
+/* ============ 表格 ============ */
+
+table.grid {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+table.grid th, table.grid td {
+    border: 1px solid #d8dee4;
+    padding: 6px 10px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+table.grid th {
+    background: #f6f8fa;
+    position: sticky;
+    top: 0;
+}
+
+tr.truncated-note {
+    color: #9a6700;
+}
+
+.muted {
+    color: #57606a;
+}
+
+.small {
+    font-size: 12px;
+}
+
+/* ============ 登录浮层 ============ */
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+
+.modal {
+    background: #fff;
+    border-radius: 10px;
+    padding: 24px 28px;
+    width: 340px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+
+.modal h2 {
+    margin: 0 0 14px;
+    font-size: 18px;
+}
+
+.modal input {
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+.modal .error {
+    margin-bottom: 10px;
+}
+
+.modal button {
+    width: 100%;
+    padding: 9px 14px;
+}
+
+/* ============ 集群 ============ */
+
+#nodeList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.node-card {
+    background: #fff;
+    border: 1px solid #d8dee4;
+    border-radius: 8px;
+    padding: 12px 14px;
+}
+
+.node-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #fff;
+    background: #57606a;
+}
+
+.badge.ok {
+    background: #1a7f37;
+}
+
+.badge.down {
+    background: #cf222e;
+}
+
+.node-out {
+    margin-top: 8px;
+    font-size: 12px;
+}
+
+/* ============ 对象区块结果 ============ */
+
+#viewsBox, #triggersBox, #eventsBox, #sequencesBox,
+#schemaBox, #dataTableBox, #nodeResultBox {
+    overflow: auto;
+}

@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.github.obhen233</groupId>
+        <artifactId>diatom-db</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>diatom-jdbc</artifactId>
+    <packaging>jar</packaging>
+
+    <name>diatom-jdbc</name>
+    <description>JDBC 驱动（P11）：实现 java.sql 标准接口，双后端——嵌入式（进程内驱动
+        diatom-db-core 的 Executor/引擎）与远程（复用 diatom-protocol 的 NetClient）。
+        默认打全量驱动 jar（embedded+remote，含引擎内核）；`thin` profile 产出不含引擎的
+        薄远程驱动 jar（仅依赖 diatom-protocol，靠惰性类加载避免加载嵌入式后端）。</description>
+
+    <dependencies>
+        <!-- 嵌入式模式需要引擎内核；远程模式复用线协议客户端 -->
+        <dependency>
+            <groupId>com.github.obhen233</groupId>
+            <artifactId>diatom-db-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.obhen233</groupId>
+            <artifactId>diatom-protocol</artifactId>
+        </dependency>
+
+        <!-- P34 Hibernate 方言已拆到独立模块 diatom-hibernate-dialect：本模块保持纯净，
+             不引 hibernate-core。 -->
+
+        <!-- 测试 -->
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>diatom-jdbc</finalName>
+        <plugins>
+            <!-- forceCreation：jar 插件总是重建原始 jar。否则上次 shade 全量替换后的
+                 diatom-jdbc.jar 比 class 新，jar 插件增量跳过 → thin 构建读到的项目
+                 artifact 是陈旧全量 jar，薄 shade 再打一层仍全量。 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.0.2</version>
+                <configuration>
+                    <forceCreation>true</forceCreation>
+                </configuration>
+            </plugin>
+            <!-- 全量驱动 fat jar：embedded + remote，含引擎内核 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.2.4</version>
+                <executions>
+                    <execution>
+                        <id>shade-full</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
+                                    <resource>META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat</resource>
+                                </transformer>
+                            </transformers>
+                            <filters>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- P32 单 jar 工程：shade-full 产出的全量 diatom-jdbc.jar 复制为 diatom-all.jar。
+                 META-INF/services（JDBC 驱动/引擎 SPI）已由 ServicesResourceTransformer 合并。
+                 P34 起 Hibernate 方言在独立模块 diatom-hibernate-dialect.jar：应用 classpath
+                 需 diatom-all.jar + diatom-hibernate-dialect.jar + hibernate-core 三件。
+                 声明在 shade 之后 → package 阶段先 shade 后复制，拿到的是全量 fat jar。 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>3.1.0</version>
+                <executions>
+                    <execution>
+                        <id>copy-all</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target>
+                                <copy file="${project.build.directory}/diatom-jdbc.jar"
+                                      tofile="${project.build.directory}/diatom-all.jar"
+                                      overwrite="true"/>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <!-- 薄远程驱动 jar：排除引擎内核（diatom-db-core 及其 Netty/Log4j 传递依赖）。
+            连接走 jdbc:diatom:// 远程 URL 时只实例化 RemoteBackend；EmbeddedBackend 及其
+            对内核类的引用不会被触发加载（Java 惰性类加载），故不含内核也能正常运行。 -->
+        <profile>
+            <id>thin</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-shade-plugin</artifactId>
+                        <version>3.2.4</version>
+                        <executions>
+                            <!-- 与基础 `shade-full` 同 id + phase=none：禁掉基础全量 shade，
+                                 使项目 artifact 保持原始 jar，薄 shade 才有干净输入（否则会
+                                 把已拍平引擎类的全量 uber jar 再打一层，filters 失效）。 -->
+                            <execution>
+                                <id>shade-full</id>
+                                <phase>none</phase>
+                                <goals>
+                                    <goal>shade</goal>
+                                </goals>
+                            </execution>
+                            <execution>
+                                <id>copy-all</id>
+                                <phase>none</phase>
+                                <goals>
+                                    <goal>run</goal>
+                                </goals>
+                            </execution>
+                            <execution>
+                                <id>shade-thin</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>shade</goal>
+                                </goals>
+                                <configuration>
+                                    <outputFile>${project.build.directory}/diatom-jdbc-remote.jar</outputFile>
+                                    <createDependencyReducedPom>false</createDependencyReducedPom>
+                                    <filters>
+                                        <filter>
+                                            <artifact>com.github.obhen233:diatom-db-core</artifact>
+                                            <excludes>
+                                                <exclude>**</exclude>
+                                            </excludes>
+                                        </filter>
+                                        <filter>
+                                            <artifact>io.netty:*</artifact>
+                                            <excludes>
+                                                <exclude>**</exclude>
+                                            </excludes>
+                                        </filter>
+                                        <filter>
+                                            <artifact>org.apache.logging.log4j:*</artifact>
+                                            <excludes>
+                                                <exclude>**</exclude>
+                                            </excludes>
+                                        </filter>
+                                        <!-- P12 起 core 依赖 jackson（仅 web/Json 用，远程驱动不触达） -->
+                                        <filter>
+                                            <artifact>com.fasterxml.jackson.core:*</artifact>
+                                            <excludes>
+                                                <exclude>**</exclude>
+                                            </excludes>
+                                        </filter>
+                                        <filter>
+                                            <artifact>*:*</artifact>
+                                            <excludes>
+                                                <exclude>META-INF/*.SF</exclude>
+                                                <exclude>META-INF/*.DSA</exclude>
+                                                <exclude>META-INF/*.RSA</exclude>
+                                            </excludes>
+                                        </filter>
+                                    </filters>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>

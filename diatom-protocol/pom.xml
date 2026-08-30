@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.github.obhen233</groupId>
+        <artifactId>diatom-db</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>diatom-protocol</artifactId>
+    <packaging>jar</packaging>
+    <name>diatom-protocol</name>
+    <description>共享线协议（P11 拆分）：common 工具 + 请求/响应编解码 + 阻塞 Socket 客户端。
+        仅依赖 JDK + slf4j，无 Netty、无引擎 —— 供 diatom-db-core（服务端/应用）与
+        diatom-jdbc-remote（薄远程 JDBC 驱动）共同复用，保证线协议单一事实源。</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>
